@@ -1,6 +1,6 @@
 <?php
 include 'header.php';
-include 'functions.php';
+include 'Functions.php';
 session_start();
 ?>
 
