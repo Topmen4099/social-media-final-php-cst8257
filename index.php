@@ -1,4 +1,7 @@
-<?php include 'header.php'; ?>
+<?php
+include 'header.php'; 
+session_start(); 
+?>
 
 <div class="container mt-5">
     <div class="text-center">
