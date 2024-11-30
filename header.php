@@ -5,7 +5,7 @@ if (session_status() == PHP_SESSION_NONE) {
 }
 
 // Check login status
-$isLoggedIn = isset($_SESSION['user_id']); // Assuming 'user_id' stores login state
+$isLoggedIn = isset($_SESSION['userId']); // Assuming 'userId' stores login state
 ?>
 
 <!DOCTYPE html>
