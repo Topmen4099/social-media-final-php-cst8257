@@ -12,7 +12,8 @@ $userId = $_SESSION['userId'];
 
 // Fetch the latest albums by the user's friends
 $stmt = $pdo->prepare("
-    SELECT a.Album_Id, a.Title, a.Description, a.Owner_Id, u.Name AS OwnerName
+    SELECT a.Album_Id, a.Title, a.Description, a.Owner_Id, u.Name AS OwnerName, 
+           (SELECT File_Name FROM Picture p WHERE p.Album_Id = a.Album_Id LIMIT 1) AS Thumbnail
     FROM Friendship f
     JOIN Album a ON (f.Friend_RequesterId = a.Owner_Id AND f.Friend_RequesteeId = ? AND f.Status = 'accepted')
                  OR (f.Friend_RequesteeId = a.Owner_Id AND f.Friend_RequesterId = ? AND f.Status = 'accepted')
@@ -24,22 +25,26 @@ $stmt->execute([$userId, $userId]);
 $albums = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
-<div class="container mt-5">
+<div class="container mt-5 text-center">
     <h2>Feed</h2>
     <p>Here are the latest albums from your friends:</p>
 
     <?php if (!empty($albums)): ?>
-        <div class="row">
+        <div class="d-flex flex-wrap justify-content-center">
             <?php foreach ($albums as $album): ?>
-                <div class="col-md-4">
-                    <div class="card mb-3">
-                        <div class="card-body">
-                            <h5 class="card-title"><?= htmlspecialchars($album['Title']) ?></h5>
-                            <h6 class="card-subtitle mb-2 text-muted">By <?= htmlspecialchars($album['OwnerName']) ?></h6>
-                            <p class="card-text"><?= htmlspecialchars($album['Description']) ?></p>
-                            <p class="text-muted">Date Posted: <em>Placeholder Date</em></p>
-                            <a href="AlbumPictures.php?albumId=<?= $album['Album_Id'] ?>" class="btn btn-primary">View Album</a>
-                        </div>
+                <div class="card m-3" style="width: 18rem;">
+                    <!-- Thumbnail Image -->
+                    <?php if (!empty($album['Thumbnail'])): ?>
+                        <img src="uploads/<?= htmlspecialchars($album['Thumbnail']) ?>" class="card-img-top" alt="Album Thumbnail">
+                    <?php else: ?>
+                        <img src="images/placeholder.png" class="card-img-top" alt="Placeholder Thumbnail">
+                    <?php endif; ?>
+                    <div class="card-body">
+                        <h5 class="card-title"><?= htmlspecialchars($album['Title']) ?></h5>
+                        <h6 class="card-subtitle mb-2 text-muted">By <?= htmlspecialchars($album['OwnerName']) ?></h6>
+                        <p class="card-text"><?= htmlspecialchars($album['Description']) ?></p>
+                        <p class="text-muted">Date Posted: <em>Placeholder Date</em></p>
+                        <a href="AlbumPictures.php?albumId=<?= $album['Album_Id'] ?>" class="btn btn-primary">View Album</a>
                     </div>
                 </div>
             <?php endforeach; ?>

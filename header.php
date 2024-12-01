@@ -59,10 +59,10 @@ $isLoggedIn = isset($_SESSION['userId']); // Assuming 'userId' stores login stat
                 <?php else: ?>
                     <!-- Log Out link -->
                     <li class="nav-item"><a href="Feed.php" class="nav-link">Feed</a></li>
-                    <li class="nav-item"><a href="MyFriends.php" class="nav-link">My Friends</a></li>
                     <li class="nav-item"><a href="MyAlbums.php" class="nav-link">My Albums</a></li>
                     <li class="nav-item"><a href="MyPictures.php" class="nav-link">My Pictures</a></li>
                     <li class="nav-item"><a href="UploadPictures.php" class="nav-link">Upload Pictures</a></li>
+                    <li class="nav-item"><a href="MyFriends.php" class="nav-link">My Friends</a></li>
                     <li class="nav-item">
                         <a href="Logout.php" class="nav-link">
                             <i class="bi bi-box-arrow-right"></i> Log Out
