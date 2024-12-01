@@ -1,14 +1,24 @@
 <?php
-include 'header.php'; 
-session_start(); 
+// Include the header
+include 'header.php';
 ?>
 
 <div class="container mt-5">
-    <div class="text-center">
-        <h1>Welcome to Algonquin Social Media Website</h1>
-        <p>If you have never used this before, you have to <a href="NewUser.php">sign up</a> first.</p>
-        <p>If you have already signed up, you can <a href="Login.php">log in</a> now.</p>
-    </div>
+    <!-- Page title -->
+    <h1 class="mb-4">Welcome to Algonquin Social Media Website</h1>
+    <p>
+        <!-- Sign up information -->
+        If you have never used this before, you have to 
+        <a href="NewUser.php" class="text-primary">sign up</a> first.
+    </p>
+    <p>
+        <!-- Log in information -->
+        If you have already signed up, you can 
+        <a href="Login.php" class="text-primary">log in</a> now.
+    </p>
 </div>
 
-<?php include 'footer.php'; ?>
+<?php
+// Include the footer
+include 'footer.php';
+?>
