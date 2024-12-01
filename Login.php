@@ -27,13 +27,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $loginResult = validateLoginInfo($userId, $password);
 
         if (!is_array($loginResult)) {
-            // Ensure $loginResult is an array for error handling
             $errors['login'] = "An unexpected error occurred. Please try again.";
         } elseif (isset($loginResult['error'])) {
-            // Login validation failed, show the error message
             $errors['login'] = $loginResult['error'];
         } else {
-            // Login successful - store userId and name in session
             $_SESSION['userId'] = $loginResult['userId'];
             $_SESSION['name'] = $loginResult['name'];
             
@@ -44,12 +41,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 }
 ?>
 
-<div class="container-fluid vh-100 d-flex">
+<div class="container-fluid d-flex p-0" style="min-height: 90vh;">
     <!-- Left Side: Login Form -->
-    <div class="col-lg-6 d-flex align-items-center justify-content-center bg-light">
+    <div class="col-lg-6 d-flex align-items-center justify-content-center bg-light p-0">
         <div class="p-5 w-75">
             <h3 class="text-center mb-3" style="color: #343a40;">Log In</h3>
-            <p class="text-center text-muted mb-4">You need to <a href="NewUser.php">sign up</a> if you are a new user.</p>
+            <p class="text-center text-muted mb-4">
+                You need to <a href="NewUser.php" style="color: #00703D;">sign up</a> if you are a new user.
+            </p>
 
             <!-- Login Form -->
             <form method="POST" action="Login.php" novalidate>
@@ -88,16 +87,19 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <?php endif; ?>
 
                 <!-- Submit Button -->
-                <button type="submit" class="btn btn-primary btn-block w-100" style="border-radius: 5px;">Log In</button>
+                <button type="submit" class="btn btn-block w-100" style="border-radius: 5px; background-color: #00703D; color: #fff;">Log In</button>
             </form>
         </div>
     </div>
 
     <!-- Right Side: Background Image -->
     <div class="col-lg-6 d-none d-lg-block" style="
-        background-image: url('images/bearded-hipster-amateur-photographer-with-tattoos-arms-dressed-fleece-shirt-holds-compact-dslr-camera-grey-background.jpg');
+        background-image: url('images/login-bkg.webp');
         background-size: cover;
-        background-position: center;">
+        background-position: center;
+        background-repeat: no-repeat;
+        margin: 0; 
+        padding: 0;">
     </div>
 </div>
 

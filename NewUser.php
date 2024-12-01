@@ -45,12 +45,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 }
 ?>
 
-<div class="container-fluid vh-100 d-flex">
+<div class="container-fluid d-flex p-0" style="min-height: calc(100vh - 56px);">
     <!-- Left side: Sign Up Form -->
-    <div class="col-lg-6 d-flex align-items-center justify-content-center bg-light">
+    <div class="col-lg-6 d-flex align-items-center justify-content-center bg-light p-0">
         <div class="p-5 w-75">
             <h3 class="text-center mb-3" style="color: #343a40;">Sign Up</h3>
-            <p class="text-center text-muted mb-4">All fields are required</p>
+            <p class="text-center text-muted mb-4">All fields are required.</p>
 
             <!-- Sign Up Form -->
             <form method="POST" action="NewUser.php" novalidate>
@@ -123,16 +123,19 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 </div>
 
                 <!-- Submit Button -->
-                <button type="submit" class="btn btn-primary btn-block w-100" style="border-radius: 5px;">Sign Up</button>
+                <button type="submit" class="btn btn-block w-100" style="border-radius: 5px; background-color: #00703D; color: #fff;">Sign Up</button>
             </form>
         </div>
     </div>
 
     <!-- Right side: Background Image -->
     <div class="col-lg-6 d-none d-lg-block" style="
-        background-image: url('images/bearded-hipster-amateur-photographer-with-tattoos-arms-dressed-fleece-shirt-holds-compact-dslr-camera-grey-background.jpg');
+        background-image: url('images/login-bkg.webp');
         background-size: cover;
-        background-position: center;">
+        background-position: center;
+        background-repeat: no-repeat;
+        margin: 0; 
+        padding: 0;">
     </div>
 </div>
 
