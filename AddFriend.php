@@ -31,101 +31,85 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$userExists) {
                 $errors[] = "The specified user does not exist.";
             } else {
-                // **Corrected: Removed incorrect `$stmt->fetchColumn()` and changed logic**
-                // Check if they are already friends or mutual request exists
+                // Check for existing relationships or requests
                 $stmt = $pdo->prepare("
-                    SELECT COUNT(*) 
+                    SELECT Status 
                     FROM Friendship 
-                    WHERE (Friend_RequesterId = ? AND Friend_RequesteeId = ? AND Status = 'accepted')
-                       OR (Friend_RequesterId = ? AND Friend_RequesteeId = ? AND Status = 'accepted')
+                    WHERE (Friend_RequesterId = ? AND Friend_RequesteeId = ?) 
+                       OR (Friend_RequesterId = ? AND Friend_RequesteeId = ?)
                 ");
                 $stmt->execute([$userId, $friendId, $friendId, $userId]);
-                $alreadyFriends = $stmt->fetchColumn(); // **Fetch the count**
+                $existingStatus = $stmt->fetchColumn();
 
-                if ($alreadyFriends > 0) { // **Corrected comparison**
+                if ($existingStatus === 'accepted') {
                     $errors[] = "You and {$friendId} are already friends.";
+                } elseif ($existingStatus === 'request') {
+                    $errors[] = "A friend request already exists between you and {$friendId}.";
                 } else {
-                    // Check for mutual pending request
+                    // Insert a new friend request
                     $stmt = $pdo->prepare("
-                        SELECT COUNT(*) 
-                        FROM Friendship 
-                        WHERE Friend_RequesterId = ? AND Friend_RequesteeId = ? AND Status = 'request'
+                        INSERT INTO Friendship (Friend_RequesterId, Friend_RequesteeId, Status) 
+                        VALUES (?, ?, 'request')
                     ");
-                    $stmt->execute([$friendId, $userId]); // **Switched friendId and userId for mutual check**
-                    $mutualRequest = $stmt->fetchColumn(); // **Fetch the count**
+                    $stmt->execute([$userId, $friendId]);
 
-                    if ($mutualRequest > 0) { // **Corrected comparison**
-                        // Automatically establish friendship
-                        $pdo->beginTransaction();
-
-                        // Update the status of the mutual request to 'accepted' for both users
-                        $stmt = $pdo->prepare("
-                            UPDATE Friendship 
-                            SET Status = 'accepted' 
-                            WHERE (Friend_RequesterId = ? AND Friend_RequesteeId = ?) 
-                               OR (Friend_RequesterId = ? AND Friend_RequesteeId = ?)
-                        ");
-                        $stmt->execute([$userId, $friendId, $friendId, $userId]); // **Fixed query parameters**
-
-                        $pdo->commit();
-                        $successMessage = "You and {$friendId} are now friends.";
-                    } else {
-                        // Insert a new friend request
-                        $stmt = $pdo->prepare("
-                            INSERT INTO Friendship (Friend_RequesterId, Friend_RequesteeId, Status) 
-                            VALUES (?, ?, 'request')
-                        ");
-                        $stmt->execute([$userId, $friendId]); // **Insert new request**
-
-                        $successMessage = "Friend request sent to {$friendId}.";
-                    }
+                    $successMessage = "Friend request sent to {$friendId}.";
                 }
             }
         } catch (PDOException $e) {
-            if ($pdo->inTransaction()) {
-                $pdo->rollBack();
-            }
             $errors[] = "Database error: " . htmlspecialchars($e->getMessage());
         }
     }
 }
 ?>
 
-<div class="container mt-5">
-    <h2>Add Friend</h2>
+<div class="container-fluid d-flex align-items-center justify-content-center p-0" style="min-height: 100vh; background-color: #f8f9fa;">
+    <div class="row w-100">
+        <div class="col-lg-6 d-flex flex-column align-items-center justify-content-center bg-light py-5">
+            <div class="p-4 w-75">
+                <h3 class="text-center mb-3" style="color: #343a40;">Add Friend</h3>
+                <p class="text-center text-muted mb-4">Send a friend request to another user.</p>
 
-    <?php if (!empty($errors)): ?>
-        <div class="alert alert-danger">
-            <ul>
-                <?php foreach ($errors as $error): ?>
-                    <li><?= htmlspecialchars($error) ?></li>
-                <?php endforeach; ?>
-            </ul>
-        </div>
-    <?php endif; ?>
+                <?php if (!empty($errors)): ?>
+                    <div class="alert alert-danger">
+                        <ul>
+                            <?php foreach ($errors as $error): ?>
+                                <li><?= htmlspecialchars($error) ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
 
-    <?php if ($successMessage): ?>
-        <div class="alert alert-success">
-            <?= htmlspecialchars($successMessage) ?>
-        </div>
-    <?php endif; ?>
+                <?php if ($successMessage): ?>
+                    <div class="alert alert-success"><?= htmlspecialchars($successMessage) ?></div>
+                <?php endif; ?>
 
-    <form method="POST" action="AddFriend.php" class="needs-validation" novalidate>
-        <div class="form-group" style="width: 30%;">
-            <label for="friend_id">Friend ID:</label>
-            <input 
-                type="text" 
-                class="form-control <?= !empty($errors) ? 'is-invalid' : '' ?>" 
-                id="friend_id" 
-                name="friend_id" 
-                value="<?= htmlspecialchars($_POST['friend_id'] ?? '') ?>" 
-                required>
-            <div class="invalid-feedback">Please provide a valid Friend ID.</div>
+                <form method="POST" action="AddFriend.php" class="needs-validation" novalidate>
+                    <div class="form-group mb-4">
+                        <label for="friend_id" class="form-label">Friend ID</label>
+                        <input 
+                            type="text" 
+                            class="form-control <?= !empty($errors) ? 'is-invalid' : '' ?>" 
+                            id="friend_id" 
+                            name="friend_id" 
+                            value="<?= htmlspecialchars($_POST['friend_id'] ?? '') ?>" 
+                            placeholder="Enter the User ID of your friend" 
+                            required>
+                        <div class="invalid-feedback">Please provide a valid Friend ID.</div>
+                    </div>
+                    <button type="submit" class="btn" style="background-color: #00703D; color: #fff; width: 100%;">Send Friend Request</button>
+                </form>
+            </div>
         </div>
-        <button type="submit" class="btn btn-primary">Send Friend Request</button>
-        <button type="reset" class="btn btn-secondary">Clear</button>
-    </form>
+
+        <div class="col-lg-6 d-none d-lg-block" style="
+            background-image: url('images/friends-bkg.webp');
+            background-size: cover;
+            background-position: center;
+            height: 100vh;
+        ">
+        </div>
+    </div>
 </div>
 
 <?php include 'footer.php'; ?>
- 

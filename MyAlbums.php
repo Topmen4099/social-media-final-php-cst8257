@@ -45,13 +45,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_album'])) {
 
     try {
         $pdo->beginTransaction();
+
+        // Delete comments associated with pictures in the album
+        $stmt = $pdo->prepare("
+            DELETE c 
+            FROM Comment c
+            INNER JOIN Picture p ON c.Picture_Id = p.Picture_Id
+            WHERE p.Album_Id = :albumId
+        ");
+        $stmt->execute([':albumId' => $albumIdToDelete]);
+
+        // Delete pictures in the album
         $stmt = $pdo->prepare("DELETE FROM Picture WHERE Album_Id = :albumId");
         $stmt->execute([':albumId' => $albumIdToDelete]);
 
+        // Delete the album
         $stmt = $pdo->prepare("DELETE FROM Album WHERE Album_Id = :albumId AND Owner_Id = :ownerId");
         $stmt->execute([':albumId' => $albumIdToDelete, ':ownerId' => $userId]);
-        $pdo->commit();
 
+        $pdo->commit();
         $successMessage = "Album deleted successfully!";
     } catch (PDOException $e) {
         $pdo->rollBack();

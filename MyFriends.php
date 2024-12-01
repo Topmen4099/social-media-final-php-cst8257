@@ -12,6 +12,47 @@ $userId = $_SESSION['userId'];
 $errors = [];
 $successMessage = "";
 
+// Handle friend requests (Accept or Deny)
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (isset($_POST['accept_requests']) && !empty($_POST['requests'])) {
+        try {
+            $requests = $_POST['requests'];
+
+            // Begin transaction to accept friend requests
+            $pdo->beginTransaction();
+            $stmt = $pdo->prepare("UPDATE Friendship SET Status = 'accepted' WHERE Friend_RequesterId = ? AND Friend_RequesteeId = ?");
+
+            foreach ($requests as $requesterId) {
+                $stmt->execute([$requesterId, $userId]);
+            }
+
+            $pdo->commit();
+            $successMessage = "Selected friend requests have been accepted.";
+        } catch (PDOException $e) {
+            $pdo->rollBack();
+            $errors[] = "Error processing requests: " . htmlspecialchars($e->getMessage());
+        }
+    } elseif (isset($_POST['deny_requests']) && !empty($_POST['requests'])) {
+        try {
+            $requests = $_POST['requests'];
+
+            // Begin transaction to deny friend requests
+            $pdo->beginTransaction();
+            $stmt = $pdo->prepare("DELETE FROM Friendship WHERE Friend_RequesterId = ? AND Friend_RequesteeId = ?");
+
+            foreach ($requests as $requesterId) {
+                $stmt->execute([$requesterId, $userId]);
+            }
+
+            $pdo->commit();
+            $successMessage = "Selected friend requests have been denied.";
+        } catch (PDOException $e) {
+            $pdo->rollBack();
+            $errors[] = "Error processing requests: " . htmlspecialchars($e->getMessage());
+        }
+    }
+}
+
 // Fetch current friends with shared albums
 $stmt = $pdo->prepare("
     SELECT 
@@ -39,98 +80,99 @@ $stmt->execute([$userId]);
 $friendRequests = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
-<div class="container mt-5">
-    <h2>My Friends</h2>
-    <p>Welcome <?= htmlspecialchars($_SESSION['name']) ?>! (<a href="Logout.php">Not you? Change user here</a>)</p>
+<div class="container-fluid" style="min-height: calc(100vh - 56px);">
+    <div class="row">
+        <div class="col-lg-8 mx-auto mt-5">
+            <h2 class="mb-3" style="color: #343a40;">My Friends</h2>
+            <p style="color: #555;">
+                Welcome <strong><?= htmlspecialchars($_SESSION['name']) ?></strong>! 
+                (<a href="Logout.php" style="color: #00703D;">Not you? Change user here</a>)
+            </p>
 
-    <?php if (!empty($errors)): ?>
-        <div class="alert alert-danger">
-            <ul>
-                <?php foreach ($errors as $error): ?>
-                    <li><?= htmlspecialchars($error) ?></li>
-                <?php endforeach; ?>
-            </ul>
+            <?php if (!empty($errors)): ?>
+                <div class="alert alert-danger">
+                    <ul>
+                        <?php foreach ($errors as $error): ?>
+                            <li><?= htmlspecialchars($error) ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($successMessage): ?>
+                <div class="alert alert-success"><?= htmlspecialchars($successMessage) ?></div>
+            <?php endif; ?>
+
+            <form method="POST" action="MyFriends.php">
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h4 class="card-title" style="color: #343a40;">Friends</h4>
+                        <?php if (!empty($friends)): ?>
+                            <table class="table table-hover">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Shared Albums</th>
+                                        <th>Defriend</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($friends as $friend): ?>
+                                        <tr>
+                                            <td>
+                                                <a href="FriendPictures.php?friendId=<?= htmlspecialchars($friend['FriendId']) ?>" style="color: #00703D;">
+                                                    <?= htmlspecialchars($friend['FriendName']) ?>
+                                                </a>
+                                            </td>
+                                            <td><?= htmlspecialchars($friend['SharedAlbums']) ?></td>
+                                            <td>
+                                                <input type="checkbox" name="friends[]" value="<?= htmlspecialchars($friend['FriendId']) ?>">
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                            <button type="submit" name="defriend" class="btn" style="background-color: #00703D; color: #fff;">Defriend Selected</button>
+                            <a href="AddFriend.php" class="btn ml-3" style="background-color: #00703D; color: #fff;">Add Friends</a>
+                        <?php else: ?>
+                            <p>No friends to display.</p>
+                            <a href="AddFriend.php" class="btn" style="background-color: #00703D; color: #fff;">Add Friends</a>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="card-title" style="color: #343a40;">Friend Requests</h4>
+                        <?php if (!empty($friendRequests)): ?>
+                            <table class="table table-hover">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Accept or Deny</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($friendRequests as $request): ?>
+                                        <tr>
+                                            <td><?= htmlspecialchars($request['RequesterId']) ?></td>
+                                            <td>
+                                                <input type="checkbox" name="requests[]" value="<?= htmlspecialchars($request['RequesterId']) ?>">
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                            <button type="submit" name="accept_requests" class="btn" style="background-color: #00703D; color: #fff;">Accept Selected</button>
+                            <button type="submit" name="deny_requests" class="btn btn-secondary" onclick="return confirm('Are you sure you want to deny the selected requests?');">Deny Selected</button>
+                        <?php else: ?>
+                            <p>No friend requests to display.</p>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </form>
         </div>
-    <?php endif; ?>
-
-    <?php if ($successMessage): ?>
-        <div class="alert alert-success"><?= htmlspecialchars($successMessage) ?></div>
-    <?php endif; ?>
-
-    <form method="POST" action="MyFriends.php" onsubmit="return confirmAction();">
-        <h4>Friends:</h4>
-        <?php if (!empty($friends)): ?>
-            <table class="table table-bordered">
-                <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>Shared Albums</th>
-                        <th>Defriend</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($friends as $friend): ?>
-                        <tr>
-                            <td>
-                                <a href="FriendPictures.php?friendId=<?= htmlspecialchars($friend['FriendId']) ?>">
-                                    <?= htmlspecialchars($friend['FriendName']) ?>
-                                </a>
-                            </td>
-                            <td><?= htmlspecialchars($friend['SharedAlbums']) ?></td>
-                            <td>
-                                <input type="checkbox" name="friends[]" value="<?= htmlspecialchars($friend['FriendId']) ?>">
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-            <button type="submit" name="defriend" class="btn btn-danger">Defriend Selected</button>
-            <a href="AddFriend.php" class="btn btn-success ml-3">Add Friends</a>
-        <?php else: ?>
-            <p>No friends to display.</p>
-            <a href="AddFriend.php" class="btn btn-success">Add Friends</a>
-        <?php endif; ?>
-
-        <hr>
-
-        <h4>Friend Requests:</h4>
-        <?php if (!empty($friendRequests)): ?>
-            <table class="table table-bordered">
-                <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>Accept or Deny</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($friendRequests as $request): ?>
-                        <tr>
-                            <td><?= htmlspecialchars($request['RequesterId']) ?></td>
-                            <td>
-                                <input type="checkbox" name="requests[]" value="<?= htmlspecialchars($request['RequesterId']) ?>">
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-            <button type="submit" name="accept_requests" class="btn btn-primary">Accept Selected</button>
-            <button type="submit" name="deny_requests" class="btn btn-secondary" onclick="return confirm('Are you sure you want to deny the selected requests?');">Deny Selected</button>
-        <?php else: ?>
-            <p>No friend requests to display.</p>
-        <?php endif; ?>
-    </form>
+    </div>
 </div>
 
-<!-- JavaScript for Confirmation -->
-<script>
-function confirmAction() {
-    const defriendButtonClicked = document.activeElement.getAttribute('name') === 'defriend';
-    if (defriendButtonClicked) {
-        return confirm("The selected friends will be defriended. Are you sure?");
-    }
-    return true;
-}
-</script>
-
 <?php include 'footer.php'; ?>
-   
