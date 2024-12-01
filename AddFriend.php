@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 
-<div class="container-fluid d-flex align-items-center justify-content-center p-0" style="min-height: 100vh; background-color: #f8f9fa;">
+<div class="container-fluid d-flex align-items-center justify-content-center p-0" style="min-height: 90vh; background-color: #f8f9fa;">
     <div class="row w-100">
         <div class="col-lg-6 d-flex flex-column align-items-center justify-content-center bg-light py-5">
             <div class="p-4 w-75">
