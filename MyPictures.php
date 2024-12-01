@@ -52,7 +52,11 @@ $comments = [];
 $selectedPictureId = $_GET['pictureId'] ?? ($pictures[0]['Picture_Id'] ?? null);
 if ($selectedPictureId) {
     try {
-        $stmt = $pdo->prepare("SELECT c.Comment_Text, u.Name FROM Comment c INNER JOIN User u ON c.Author_Id = u.UserId WHERE c.Picture_Id = ? ORDER BY c.Comment_Id DESC");
+        $stmt = $pdo->prepare("SELECT c.Comment_Text, u.Name 
+                               FROM Comment c 
+                               INNER JOIN User u ON c.Author_Id = u.UserId 
+                               WHERE c.Picture_Id = ? 
+                               ORDER BY c.Comment_Id DESC");
         $stmt->execute([$selectedPictureId]);
         $comments = $stmt->fetchAll(PDO::FETCH_ASSOC);
     } catch (PDOException $e) {
@@ -65,11 +69,11 @@ if ($selectedPictureId) {
     <h2>My Pictures</h2>
 
     <!-- Album Dropdown -->
-    <form method="GET" action="MyPictures.php">
-        <div class="form-group" style="width: 30%;">
+    <form method="GET" action="MyPictures.php" class="mb-4">
+        <div class="form-group" style="width: 50%;">
             <label for="albumId">Select Album:</label>
             <select class="form-control" id="albumId" name="albumId" onchange="this.form.submit()">
-                <option value="">Choose an album</option>
+                <option value="">-- Choose an Album --</option>
                 <?php foreach ($albums as $album): ?>
                     <option value="<?= htmlspecialchars($album['Album_Id']) ?>" <?= $album['Album_Id'] == $albumId ? 'selected' : '' ?>>
                         <?= htmlspecialchars($album['Title']) ?>
@@ -82,15 +86,21 @@ if ($selectedPictureId) {
     <!-- Pictures Section -->
     <?php if ($albumId && !empty($pictures)): ?>
         <div class="row">
-            <!-- Picture Area -->
+            <!-- Picture Display Area -->
             <div class="col-md-8">
                 <?php
                 $selectedPicture = array_filter($pictures, fn($p) => $p['Picture_Id'] == $selectedPictureId);
                 $selectedPicture = reset($selectedPicture);
                 ?>
-                <img src="uploads/<?= htmlspecialchars($selectedPicture['File_Name']) ?>" alt="<?= htmlspecialchars($selectedPicture['Title']) ?>" class="img-fluid">
-                <h5><?= htmlspecialchars($selectedPicture['Title']) ?></h5>
-                <p><?= htmlspecialchars($selectedPicture['Description']) ?></p>
+                <div class="card">
+                    <img src="uploads/<?= htmlspecialchars($selectedPicture['File_Name']) ?>" 
+                         alt="<?= htmlspecialchars($selectedPicture['Title']) ?>" 
+                         class="card-img-top">
+                    <div class="card-body">
+                        <h5 class="card-title"><?= htmlspecialchars($selectedPicture['Title']) ?></h5>
+                        <p class="card-text"><?= htmlspecialchars($selectedPicture['Description']) ?></p>
+                    </div>
+                </div>
             </div>
 
             <!-- Thumbnail Bar -->
@@ -99,9 +109,9 @@ if ($selectedPictureId) {
                 <div class="thumbnail-bar">
                     <?php foreach ($pictures as $picture): ?>
                         <a href="MyPictures.php?albumId=<?= $albumId ?>&pictureId=<?= $picture['Picture_Id'] ?>">
-                            <img src="uploads/<?= htmlspecialchars($picture['File_Name']) ?>"
-                                 alt="<?= htmlspecialchars($picture['Title']) ?>"
-                                 class="img-thumbnail <?= $picture['Picture_Id'] == $selectedPictureId ? 'border-primary' : '' ?>"
+                            <img src="uploads/<?= htmlspecialchars($picture['File_Name']) ?>" 
+                                 alt="<?= htmlspecialchars($picture['Title']) ?>" 
+                                 class="img-thumbnail <?= $picture['Picture_Id'] == $selectedPictureId ? 'border-success' : '' ?>" 
                                  style="width: 100px; height: auto;">
                         </a>
                     <?php endforeach; ?>
@@ -110,7 +120,7 @@ if ($selectedPictureId) {
         </div>
 
         <!-- Comments Section -->
-        <div class="mt-4">
+        <div class="mt-4 mb-5">
             <h5>Comments</h5>
             <?php if (!empty($comments)): ?>
                 <ul class="list-group">
@@ -131,7 +141,7 @@ if ($selectedPictureId) {
                     <textarea class="form-control" name="comment_text" rows="3" placeholder="Add a comment..."></textarea>
                 </div>
                 <input type="hidden" name="picture_id" value="<?= $selectedPictureId ?>">
-                <button type="submit" class="btn btn-primary">Add Comment</button>
+                <button type="submit" class="btn" style="background-color: #00703D; color: white;">Add Comment</button>
             </form>
         </div>
     <?php elseif ($albumId): ?>

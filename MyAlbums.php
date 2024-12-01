@@ -84,7 +84,8 @@ try {
 ?>
 
 <div class="container mt-5">
-    <h2>My Albums</h2>
+    <h2 class="mb-4">My Albums</h2>
+    <p>Welcome <strong><?= htmlspecialchars($_SESSION['name']) ?></strong>! (Not you? <a href="Logout.php" style="color: #00703D;">Change user here</a>)</p>
 
     <!-- Success Message -->
     <?php if ($successMessage): ?>
@@ -102,13 +103,13 @@ try {
         </div>
     <?php endif; ?>
 
-    <a href="AddAlbum.php" class="btn btn-primary mb-3">Create a New Album</a>
+    <a href="AddAlbum.php" class="btn mb-3" style="background-color: #00703D; color: white;">Create a New Album</a>
 
     <?php if (!empty($albums)): ?>
         <form action="MyAlbums.php" method="POST">
             <div class="table-responsive">
-                <table class="table table-bordered">
-                    <thead>
+                <table class="table table-bordered table-hover">
+                    <thead class="thead-light">
                         <tr>
                             <th>Title</th>
                             <th>Number of Pictures</th>
@@ -120,7 +121,7 @@ try {
                         <?php foreach ($albums as $album): ?>
                             <tr>
                                 <td>
-                                    <a href="MyPictures.php?album=<?= htmlspecialchars($album['Album_Id']) ?>">
+                                    <a href="MyPictures.php?album=<?= urlencode($album['Album_Id']) ?>" style="color: #00703D;">
                                         <?= htmlspecialchars($album['Title']) ?>
                                     </a>
                                 </td>
@@ -143,10 +144,12 @@ try {
                     </tbody>
                 </table>
             </div>
-            <button type="submit" name="save_changes" class="btn btn-success">Save Changes</button>
+            <div class="text-right mt-3">
+                <button type="submit" name="save_changes" class="btn" style="background-color: #00703D; color: white;">Save Changes</button>
+            </div>
         </form>
     <?php else: ?>
-        <p>No albums found. <a href="AddAlbum.php">Create one now!</a></p>
+        <p>No albums found. <a href="AddAlbum.php" style="color: #00703D;">Create one now!</a></p>
     <?php endif; ?>
 </div>
 

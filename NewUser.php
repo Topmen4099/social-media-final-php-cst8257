@@ -1,138 +1,139 @@
-<!DOCTYPE html>
-<!--
-Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
-Click nbfs://nbhost/SystemFileSystem/Templates/Scripting/EmptyPHPWebPage.php to edit this template
--->
 <?php
 session_start();
 include 'header.php'; 
 include 'Functions.php';
-?>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>New User</title>
-        <style>
-            tr {
-                height: 35px;
-                width: 100%;
-            }
 
-            th {
-                padding-right: 10px;
-            }
+// Enable error reporting for development
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
 
-            td {
-                width: fit-content;
-                margin-right: 10px;
-                padding-right: 10px;
-            }
+$userId = $name = $phone = $password = $passwordAgain = '';
+$errors = [];
 
-            .error-message {
-                color: red;
-                margin-left: 10px;
-                width: 100%;
-            }
-        </style>
-    </head>
-    <body>
-        <h1 align="center">Sign Up</h1>  
-        <?php
-        // put your code here
-        ini_set('display_errors', 1);
-        ini_set('display_startup_errors', 1);
-        error_reporting(E_ALL);
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    // Collect form data
+    $userId = isset($_POST['userId']) ? trim($_POST["userId"]) : '';
+    $name = isset($_POST['name']) ? $_POST['name'] : '';
+    $phone = isset($_POST['phone']) ? trim($_POST['phone']) : '';
+    $password = trim($_POST["password"]);
+    $passwordAgain = trim($_POST["passwordAgain"]);
 
-        $userId = $name = $phone = $password = $passwordAgain = '';
-        $errors = [];
+    // Validate inputs
+    $errors['name'] = validateName($name);
+    $errors['phone'] = validatePhone($phone);
+    $errors['userId'] = validateUserId($userId);
+    $errors['password'] = validatePassword($password);
+    $errors['passwordAgain'] = validatePasswordAgain($password, $passwordAgain);
 
-        if ($_SERVER["REQUEST_METHOD"] == "POST") {
-            // collect form data
-            $userId = isset($_POST['userId']) ? trim($_POST["userId"]) : '';
-            $name = isset($_POST['name']) ? $_POST['name'] : '';
-            $phone = isset($_POST['phone']) ? trim($_POST['phone']) : '';
-            $password = trim($_POST["password"]);
-            $passwordAgain = trim($_POST["passwordAgain"]);
+    // Filter out empty error messages
+    $errors = array_filter($errors);
 
-            // Validate inputs
-            $errors['name'] = validateName($name);
-            $errors['phone'] = validatePhone($phone);
-            $errors['userId'] = validateUserId($userId);
-            $errors['password'] = validatePassword($password);
-            $errors['passwordAgain'] = validatePasswordAgain($password, $passwordAgain);
+    if (empty($errors)) {
+        $addUserError = addNewUser($userId, $name, $phone, $password);
 
-            // Filter out empty error messages
-            $errors = array_filter($errors);
-
-            if (empty($errors)) {
-                $addUserError = addNewUser($userId, $name, $phone, $password);
-
-                if ($addUserError) {
-                    $errors['userId'] = $addUserError;
-                }
-                
-                else {
-                    $_SESSION['userId'] = $userId;
-                    $_SESSION['name'] = $name;
-                    $_SESSION['phone'] = $phone;
-                    $_SESSION['password'] = $password;
-                    $_SESSION['passwordAgain'] = $passwordAgain;
-                    header("Location: MyAlbums.php");
-                    exit();
-                }
-            }
+        if ($addUserError) {
+            $errors['userId'] = $addUserError;
+        } else {
+            $_SESSION['userId'] = $userId;
+            $_SESSION['name'] = $name;
+            $_SESSION['phone'] = $phone;
+            header("Location: MyAlbums.php");
+            exit();
         }
-        ?>
-        <form method="POST" action="NewUser.php">
-            <p align="center">All fields are required.</p>
-            <table align="center" style="width: fit-content;">
-                <tr>
-                    <th>User Id:</th>
-                    <td>
-                        <input type="text" id="userId" name="userId" value="<?php echo htmlspecialchars($userId); ?>">
-                        <span class="error-message"><?php echo $errors['userId'] ?? ''; ?></span><br>
-                    </td>
-                </tr>
+    }
+}
+?>
 
-                <tr>
-                    <th>Name:</th>
-                    <td>
-                        <input type="text" id="name" name="name" value="<?php echo htmlspecialchars($name); ?>">
-                        <span class="error-message"><?php echo $errors['name'] ?? ''; ?></span><br>
-                    </td>
-                </tr>
+<div class="container-fluid vh-100 d-flex">
+    <!-- Left side: Sign Up Form -->
+    <div class="col-lg-6 d-flex align-items-center justify-content-center bg-light">
+        <div class="p-5 w-75">
+            <h3 class="text-center mb-3" style="color: #343a40;">Sign Up</h3>
+            <p class="text-center text-muted mb-4">All fields are required</p>
 
-                <tr>
-                    <th>Phone Number:<br><small>(nnn-nnn-nnnn)</small></th>
-                    <td>
-                        <input type="text" id="phone" name="phone" value="<?php echo htmlspecialchars($phone); ?>">
-                        <span class="error-message"><?php echo $errors['phone'] ?? ''; ?></span><br>
-                    </td>
-                </tr>
+            <!-- Sign Up Form -->
+            <form method="POST" action="NewUser.php" novalidate>
+                <!-- Name Field -->
+                <div class="form-group mb-3">
+                    <label for="name" class="form-label">Name</label>
+                    <input 
+                        type="text" 
+                        id="name" 
+                        name="name" 
+                        class="form-control <?php echo isset($errors['name']) ? 'is-invalid' : ''; ?>" 
+                        value="<?php echo htmlspecialchars($name); ?>" 
+                        placeholder="Enter your full name" 
+                        required>
+                    <div class="invalid-feedback"><?php echo $errors['name'] ?? ''; ?></div>
+                </div>
 
-                <tr>
-                    <th>Password:</th>
-                    <td>
-                        <input type="password" id="password" name="password" value="<?php echo htmlspecialchars($password); ?>">
-                        <span class="error-message"><?php echo $errors['password'] ?? ''; ?></span><br>
-                    </td>
-                </tr>
+                <!-- Phone Field -->
+                <div class="form-group mb-3">
+                    <label for="phone" class="form-label">Phone Number</label>
+                    <input 
+                        type="text" 
+                        id="phone" 
+                        name="phone" 
+                        class="form-control <?php echo isset($errors['phone']) ? 'is-invalid' : ''; ?>" 
+                        value="<?php echo htmlspecialchars($phone); ?>" 
+                        placeholder="nnn-nnn-nnnn" 
+                        required>
+                    <div class="invalid-feedback"><?php echo $errors['phone'] ?? ''; ?></div>
+                </div>
 
-                <tr>
-                    <th>Confirm Password:</th>
-                    <td>
-                        <input type="password" id="passwordAgain" name="passwordAgain" value="<?php echo htmlspecialchars($passwordAgain); ?>">
-                        <span class="error-message"><?php echo $errors['passwordAgain'] ?? ''; ?></span><br>
-                    </td>
-                </tr>
-            </table>
-            <br>
-            <div id="buttons" align="center">
-                <button type="submit" class="btn btn-primary">Submit</button>
-            </div>
-        </form>
-        <?php
-        ?>
-    </body>
-</html>
+                <!-- User ID Field -->
+                <div class="form-group mb-3">
+                    <label for="userId" class="form-label">User ID</label>
+                    <input 
+                        type="text" 
+                        id="userId" 
+                        name="userId" 
+                        class="form-control <?php echo isset($errors['userId']) ? 'is-invalid' : ''; ?>" 
+                        value="<?php echo htmlspecialchars($userId); ?>" 
+                        placeholder="Enter your User ID" 
+                        required>
+                    <div class="invalid-feedback"><?php echo $errors['userId'] ?? ''; ?></div>
+                </div>
+
+                <!-- Password Field -->
+                <div class="form-group mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        class="form-control <?php echo isset($errors['password']) ? 'is-invalid' : ''; ?>" 
+                        placeholder="Enter your password" 
+                        required>
+                    <div class="invalid-feedback"><?php echo $errors['password'] ?? ''; ?></div>
+                </div>
+
+                <!-- Confirm Password Field -->
+                <div class="form-group mb-4">
+                    <label for="passwordAgain" class="form-label">Confirm Password</label>
+                    <input 
+                        type="password" 
+                        id="passwordAgain" 
+                        name="passwordAgain" 
+                        class="form-control <?php echo isset($errors['passwordAgain']) ? 'is-invalid' : ''; ?>" 
+                        placeholder="Confirm your password" 
+                        required>
+                    <div class="invalid-feedback"><?php echo $errors['passwordAgain'] ?? ''; ?></div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn btn-primary btn-block w-100" style="border-radius: 5px;">Sign Up</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Right side: Background Image -->
+    <div class="col-lg-6 d-none d-lg-block" style="
+        background-image: url('images/bearded-hipster-amateur-photographer-with-tattoos-arms-dressed-fleece-shirt-holds-compact-dslr-camera-grey-background.jpg');
+        background-size: cover;
+        background-position: center;">
+    </div>
+</div>
+
 <?php include 'footer.php'; ?>
