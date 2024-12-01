@@ -34,7 +34,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $_SESSION['userId'] = $loginResult['userId'];
             $_SESSION['name'] = $loginResult['name'];
             
-            header("Location: MyAlbums.php");
+            header("Location: Feed.php");
             exit();
         }
     }

@@ -3,7 +3,7 @@
 $host = "localhost";
 $dbName = "cst8257project"; // Replace with your database name
 $username = "root";         // Replace with your MySQL username
-$password = "root";         // Replace with your MySQL password
+$password = "12345";         // Replace with your MySQL password
 
 // PDO options for secure and efficient connections
 $options = [

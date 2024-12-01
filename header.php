@@ -14,8 +14,9 @@ $isLoggedIn = isset($_SESSION['userId']); // Assuming 'userId' stores login stat
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Algonquin Social Media</title>
-    <!-- Bootstrap CSS -->
     <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
     <style>
         .header {
             background-color: #333A40;
@@ -31,6 +32,9 @@ $isLoggedIn = isset($_SESSION['userId']); // Assuming 'userId' stores login stat
             max-width: 60px;
             height: auto;
         }
+        .navbar-nav {
+            margin-left: auto;
+        }
     </style>
 </head>
 <body class="d-flex flex-column min-vh-100">
@@ -45,18 +49,26 @@ $isLoggedIn = isset($_SESSION['userId']); // Assuming 'userId' stores login stat
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav">
-                <li class="nav-item"><a href="index.php" class="nav-link">Home</a></li>
-                <li class="nav-item"><a href="MyFriends.php" class="nav-link">My Friends</a></li>
-                <li class="nav-item"><a href="MyAlbums.php" class="nav-link">My Albums</a></li>
-                <li class="nav-item"><a href="MyPictures.php" class="nav-link">My Pictures</a></li>
-                <li class="nav-item"><a href="UploadPictures.php" class="nav-link">Upload Pictures</a></li>
-                <li class="nav-item">
-                    <?php if ($isLoggedIn): ?>
-                        <a href="Logout.php" class="nav-link">Log Out</a>
-                    <?php else: ?>
-                        <a href="Login.php" class="nav-link">Log In</a>
-                    <?php endif; ?>
-                </li>
+                <?php if (!$isLoggedIn): ?>
+                    <!-- Log In link -->
+                    <li class="nav-item">
+                        <a href="Login.php" class="nav-link">
+                            <i class="bi bi-box-arrow-in-right"></i> Log In
+                        </a>
+                    </li>
+                <?php else: ?>
+                    <!-- Log Out link -->
+                    <li class="nav-item"><a href="Feed.php" class="nav-link">Feed</a></li>
+                    <li class="nav-item"><a href="MyFriends.php" class="nav-link">My Friends</a></li>
+                    <li class="nav-item"><a href="MyAlbums.php" class="nav-link">My Albums</a></li>
+                    <li class="nav-item"><a href="MyPictures.php" class="nav-link">My Pictures</a></li>
+                    <li class="nav-item"><a href="UploadPictures.php" class="nav-link">Upload Pictures</a></li>
+                    <li class="nav-item">
+                        <a href="Logout.php" class="nav-link">
+                            <i class="bi bi-box-arrow-right"></i> Log Out
+                        </a>
+                    </li>
+                <?php endif; ?>
             </ul>
         </div>
     </nav>
