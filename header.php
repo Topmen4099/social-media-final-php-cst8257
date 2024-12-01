@@ -41,7 +41,7 @@ $isLoggedIn = isset($_SESSION['userId']); // Assuming 'userId' stores login stat
 <!-- Header -->
 <header class="header">
     <nav class="navbar navbar-expand-lg navbar-dark">
-        <a class="navbar-brand" href="index.php">
+        <a class="navbar-brand"">
             <img src="images/ac-logo.png" alt="Algonquin Logo">
         </a>
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
