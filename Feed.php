@@ -44,7 +44,8 @@ $albums = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <h6 class="card-subtitle mb-2 text-muted">By <?= htmlspecialchars($album['OwnerName']) ?></h6>
                         <p class="card-text"><?= htmlspecialchars($album['Description']) ?></p>
                         <p class="text-muted">Date Posted: <em>Placeholder Date</em></p>
-                        <a href="AlbumPictures.php?albumId=<?= $album['Album_Id'] ?>" class="btn btn-primary">View Album</a>
+                        <a href="FriendPictures.php?friendId=<?= htmlspecialchars($album['Owner_Id']) ?>&albumId=<?= htmlspecialchars($album['Album_Id']) ?>" class="btn btn-primary">View Album</a>
+
                     </div>
                 </div>
             <?php endforeach; ?>
