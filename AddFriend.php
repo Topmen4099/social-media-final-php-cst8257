@@ -63,11 +63,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 
-<div class="container-fluid d-flex align-items-center justify-content-center p-0" style="min-height: 90vh; background-color: #f8f9fa;">
-    <div class="row w-100">
-        <div class="col-lg-6 d-flex flex-column align-items-center justify-content-center bg-light py-5">
-            <div class="p-4 w-75">
-                <h3 class="text-center mb-3" style="color: #343a40;">Add Friend</h3>
+<div class="d-flex flex-column ">
+    <!-- Main Content -->
+    <div class="d-flex flex-fill" style="height: calc(100vh - 151px);">
+        <!-- Left Side: Form -->
+        <div class="col-lg-6 d-flex align-items-center justify-content-center">
+            <div class="rounded p-5" style="background-color: #e9f7ec; border: 1px solid #d3d3d3; max-width: 400px; width: 100%; padding-top: 50px; padding-bottom: 50px;">
+                <h3 class="text-center mb-4" style="color: #343a40;">Add Friend</h3>
                 <p class="text-center text-muted mb-4">Send a friend request to another user.</p>
 
                 <?php if (!empty($errors)): ?>
@@ -85,7 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <?php endif; ?>
 
                 <form method="POST" action="AddFriend.php" class="needs-validation" novalidate>
-                    <div class="form-group mb-4">
+                    <div class="form-group mb-3">
                         <label for="friend_id" class="form-label">Friend ID</label>
                         <input 
                             type="text" 
@@ -97,17 +99,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             required>
                         <div class="invalid-feedback">Please provide a valid Friend ID.</div>
                     </div>
-                    <button type="submit" class="btn" style="background-color: #00703D; color: #fff; width: 100%;">Send Friend Request</button>
+                    <button type="submit" class="btn" style="background-color: #00703D; color: white; width: 100%;">Send Friend Request</button>
                 </form>
             </div>
         </div>
 
-        <div class="col-lg-6 d-none d-lg-block" style="
-            background-image: url('images/friends-bkg.webp');
-            background-size: cover;
-            background-position: center;
-            height: 100vh;
-        ">
+        <!-- Right Side: Background Image -->
+        <div class="col-lg-6 d-none d-lg-block p-0">
+            <div style="
+                background-image: url('images/friends-bkg.webp');
+                background-size: cover;
+                background-position: center;
+                height: calc(100vh - 151px);
+                width: 100%;
+            "></div>
         </div>
     </div>
 </div>

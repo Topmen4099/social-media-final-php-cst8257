@@ -48,7 +48,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <div class="d-flex flex-fill">
         <!-- Left Side: Login Form -->
         <div class="col-lg-6 d-flex align-items-center justify-content-center bg-light p-5">
-            <div class="w-75">
+            <div class="w-50" style="background-color: #EAF7EB; border: 1px solid #CCCCCC; padding: 40px 20px; border-radius: 8px;">
                 <h3 class="text-center mb-3" style="color: #343a40;">Log In</h3>
                 <p class="text-center text-muted mb-4">
                     You need to <a href="NewUser.php" style="color: #00703D;">sign up</a> if you are a new user.

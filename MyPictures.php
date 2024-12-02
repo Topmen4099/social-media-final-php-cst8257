@@ -65,6 +65,18 @@ if ($selectedPictureId) {
 }
 ?>
 
+<style>
+/* Thumbnail hover effect */
+.thumbnail-bar img {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.thumbnail-bar img:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+</style>
+
 <div class="container mt-5">
     <h2>My Pictures</h2>
 
