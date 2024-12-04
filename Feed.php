@@ -25,34 +25,52 @@ $stmt->execute([$userId, $userId]);
 $albums = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
-<div class="container mt-5 text-center">
-    <h2>Feed</h2>
-    <p>Here are the latest albums from your friends:</p>
+<div class="container-fluid" style="background-color: #f8f9fa; min-height: calc(100vh - 112px);">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <h2 class="my-4 text-center" style="color: #343a40;">Feed</h2>
+            <p class="text-center text-muted">Here are the latest albums from your friends:</p>
 
-    <?php if (!empty($albums)): ?>
-        <div class="d-flex flex-wrap justify-content-center">
-            <?php foreach ($albums as $album): ?>
-                <div class="card m-3" style="width: 18rem;">
-                    <!-- Thumbnail Image -->
-                    <?php if (!empty($album['Thumbnail'])): ?>
-                        <img src="uploads/<?= htmlspecialchars($album['Thumbnail']) ?>" class="card-img-top" alt="Album Thumbnail">
-                    <?php else: ?>
-                        <img src="images/placeholder.png" class="card-img-top" alt="Placeholder Thumbnail">
-                    <?php endif; ?>
-                    <div class="card-body">
-                        <h5 class="card-title"><?= htmlspecialchars($album['Title']) ?></h5>
-                        <h6 class="card-subtitle mb-2 text-muted">By <?= htmlspecialchars($album['OwnerName']) ?></h6>
-                        <p class="card-text"><?= htmlspecialchars($album['Description']) ?></p>
-                        <p class="text-muted">Date Posted: <em>Placeholder Date</em></p>
-                        <a href="FriendPictures.php?friendId=<?= htmlspecialchars($album['Owner_Id']) ?>&albumId=<?= htmlspecialchars($album['Album_Id']) ?>" class="btn btn-primary">View Album</a>
+            <?php if (!empty($albums)): ?>
+                <div class="d-flex flex-column align-items-center">
+                    <?php foreach ($albums as $album): ?>
+                        <div class="card mb-4 w-100" style="max-width: 700px; border: 1px solid #d3d3d3; background-color: #ffffff;">
+                            <!-- Album Thumbnail -->
+                            <?php if (!empty($album['Thumbnail'])): ?>
+                                <img src="uploads/<?= htmlspecialchars($album['Thumbnail']) ?>" 
+                                     class="card-img-top" 
+                                     style="height: 300px; object-fit: cover;" 
+                                     alt="Album Thumbnail">
+                            <?php else: ?>
+                                <img src="images/placeholder.png" 
+                                     class="card-img-top" 
+                                     style="height: 300px; object-fit: cover;" 
+                                     alt="Placeholder Thumbnail">
+                            <?php endif; ?>
 
-                    </div>
+                            <div class="card-body">
+                                <!-- Album Title -->
+                                <h4 class="card-title" style="color: #00703D;"><?= htmlspecialchars($album['Title']) ?></h4>
+                                
+                                <!-- Album Owner -->
+                                <h6 class="card-subtitle mb-3 text-muted">By <?= htmlspecialchars($album['OwnerName']) ?></h6>
+
+                                <!-- Album Description -->
+                                <p class="card-text"><?= htmlspecialchars($album['Description']) ?></p>
+
+                                <!-- View Album Button -->
+                                <div class="text-center">
+                                    <a href="FriendPictures.php?friendId=<?= htmlspecialchars($album['Owner_Id']) ?>&albumId=<?= htmlspecialchars($album['Album_Id']) ?>" class="btn" style="background-color: #00703D; color: white; width: 150px;">View Album</a>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
                 </div>
-            <?php endforeach; ?>
+            <?php else: ?>
+                <p class="text-center text-muted">No albums to display. Encourage your friends to share their albums!</p>
+            <?php endif; ?>
         </div>
-    <?php else: ?>
-        <p>No albums to display. Encourage your friends to share their albums!</p>
-    <?php endif; ?>
+    </div>
 </div>
 
 <?php include 'footer.php'; ?>
