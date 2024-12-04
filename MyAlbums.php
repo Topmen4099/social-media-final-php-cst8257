@@ -133,7 +133,7 @@ try {
                         <?php foreach ($albums as $album): ?>
                             <tr>
                                 <td>
-                                    <a href="MyPictures.php?album=<?= urlencode($album['Album_Id']) ?>" style="color: #00703D;">
+                                    <a href="MyPictures.php?albumId=<?= urlencode($album['Album_Id']) ?>" style="color: #00703D;">
                                         <?= htmlspecialchars($album['Title']) ?>
                                     </a>
                                 </td>
@@ -149,7 +149,9 @@ try {
                                     </select>
                                 </td>
                                 <td>
-                                    <button type="submit" name="delete_album" value="<?= htmlspecialchars($album['Album_Id']) ?>" class="btn btn-danger btn-sm">Delete</button>
+                                    <button type="submit" name="delete_album" value="<?= htmlspecialchars($album['Album_Id']) ?>" 
+                                            class="btn btn-danger btn-sm" 
+                                            onclick="return confirm('Are you sure you want to delete this album?')">Delete</button>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
