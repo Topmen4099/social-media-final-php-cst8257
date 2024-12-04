@@ -12,7 +12,7 @@ $userId = $_SESSION['userId'];
 $errors = [];
 $successMessage = "";
 
-// Handle friend requests (Accept or Deny)
+// Handle friend requests (Accept, Deny, or Defriend)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['accept_requests']) && !empty($_POST['requests'])) {
         try {
@@ -49,6 +49,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } catch (PDOException $e) {
             $pdo->rollBack();
             $errors[] = "Error processing requests: " . htmlspecialchars($e->getMessage());
+        }
+    } elseif (isset($_POST['defriend']) && !empty($_POST['friends'])) {
+        try {
+            $friends = $_POST['friends'];
+
+            // Begin transaction to defriend users
+            $pdo->beginTransaction();
+            $stmt = $pdo->prepare("
+                DELETE FROM Friendship 
+                WHERE (Friend_RequesterId = ? AND Friend_RequesteeId = ?)
+                   OR (Friend_RequesterId = ? AND Friend_RequesteeId = ?)
+            ");
+
+            foreach ($friends as $friendId) {
+                $stmt->execute([$userId, $friendId, $friendId, $userId]);
+            }
+
+            $pdo->commit();
+            $successMessage = "Selected friends have been removed.";
+        } catch (PDOException $e) {
+            $pdo->rollBack();
+            $errors[] = "Error removing friends: " . htmlspecialchars($e->getMessage());
         }
     }
 }
@@ -103,7 +125,7 @@ $friendRequests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="alert alert-success"><?= htmlspecialchars($successMessage) ?></div>
             <?php endif; ?>
 
-            <form method="POST" action="MyFriends.php">
+            <form method="POST" action="MyFriends.php" onsubmit="return confirmDefriend();">
                 <div class="card mb-4">
                     <div class="card-body">
                         <h4 class="card-title" style="color: #343a40;">Friends</h4>
@@ -174,5 +196,15 @@ $friendRequests = $stmt->fetchAll(PDO::FETCH_ASSOC);
         </div>
     </div>
 </div>
+
+<script>
+function confirmDefriend() {
+    const defriendSelected = document.activeElement.getAttribute('name') === 'defriend';
+    if (defriendSelected) {
+        return confirm("Are you sure you want to remove the selected friends?");
+    }
+    return true;
+}
+</script>
 
 <?php include 'footer.php'; ?>
